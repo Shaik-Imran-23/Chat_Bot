@@ -1,0 +1,16 @@
+[
+    { "S.NO": 1, "Project Name": "Onega 3rd SS", "Project No": "S31601C", "FTR (%)": 95, "CDD": "13-10-2025" },
+    { "S.NO": 2, "Project Name": "Onega 4th SS", "Project No": "S31601D", "FTR (%)": 96, "CDD": "13-11-2025" },
+    { "S.NO": 3, "Project Name": "CSL 8th SS", "Project No": "S42601F", "FTR (%)": 97, "CDD": "25-09-2025" },
+    { "S.NO": 4, "Project Name": "CTS 1st SS", "Project No": "S14561A", "FTR (%)": 98, "CDD": "16-12-2025" },
+    { "S.NO": 5, "Project Name": "CTS 2nd SS", "Project No": "S14561B", "FTR (%)": 99, "CDD": "10-01-2026" },
+    { "S.NO": 6, "Project Name": "CTS 3rd SS", "Project No": "S14561C", "FTR (%)": 97, "CDD": "10-02-2026" },
+    { "S.NO": 7, "Project Name": "Degaussing NGOPV GSL 3rd SS", "Project No": "S27381C", "FTR (%)": 94, "CDD": "19-04-2025" },
+    { "S.NO": 8, "Project Name": "Degaussing NGOPV GSL 4th SS", "Project No": "S27381D", "FTR (%)": 91, "CDD": "19-05-2025" },
+    { "S.NO": 9, "Project Name": "Degaussing NGOPV GRSE 4th SS", "Project No": "S27381E", "FTR (%)": 98, "CDD": "19-04-2025" },
+    { "S.NO": 10, "Project Name": "Degaussing CTS 1st SS", "Project No": "S75643A", "FTR (%)": 96, "CDD": "22-10-2025" },
+    { "S.NO": 11, "Project Name": "IMS 8th", "Project No": "S78456F", "FTR (%)": 98, "CDD": "12-11-2025" },
+    { "S.NO": 12, "Project Name": "IMS 9th", "Project No": "S78456G", "FTR (%)": 99, "CDD": "24-12-2025" },
+    { "S.NO": 13, "Project Name": "IMS 10th", "Project No": "S78456H", "FTR (%)": 99, "CDD": "02-01-2026" },
+    { "S.NO": 14, "Project Name": "RPS 18th", "Project No": "S12345F", "FTR (%)": 96, "CDD": "29-04-2025" }
+]

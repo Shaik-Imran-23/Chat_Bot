@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en" class="light"> <!-- Default class set to 'light' -->
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PMS DashBoard Bot</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom scrollbar for chat window */
+        .chat-container::-webkit-scrollbar {
+            width: 8px;
+        }
+        .chat-container::-webkit-scrollbar-track {
+            background: theme('colors.gray.200');
+        }
+        .chat-container::-webkit-scrollbar-thumb {
+            background: theme('colors.slate.400');
+            border-radius: 4px;
+        }
+        .chat-container::-webkit-scrollbar-thumb:hover {
+            background: theme('colors.slate.500');
+        }
+        /* Simple spinner for loading state */
+        .spinner {
+            border-top-color: #ffffff; /* White spinner */
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        /* Custom typing indicator animation */
+        .dot {
+            animation: bounce 1.4s infinite ease-in-out both;
+        }
+        .dot:nth-child(1) { animation-delay: -0.32s; }
+        .dot:nth-child(2) { animation-delay: -0.16s; }
+        @keyframes bounce {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1.0); }
+        }
+
+        /* Dark Mode Specific Styles */
+        .dark .chat-container::-webkit-scrollbar-track {
+            background: theme('colors.gray.800');
+        }
+        .dark .chat-container::-webkit-scrollbar-thumb {
+            background: theme('colors.slate.600');
+        }
+    </style>
+    <script>
+        tailwind.config = {
+            darkMode: 'class', // Enable dark mode based on the 'dark' class on the HTML tag
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        'primary': '#4f46e5', // Indigo-600
+                        'secondary': '#e0e7ff', // Indigo-100
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<!-- Applied full height for mobile, centered for desktop, and theme colors -->
+<body class="bg-gray-100 dark:bg-gray-900 font-sans h-screen flex items-center justify-center p-0 sm:p-4 md:p-8 transition-colors duration-300">
+
+    <!-- Main Chat Window Container -->
+    <div class="w-full h-full md:max-w-xl lg:max-w-2xl bg-white dark:bg-gray-800 rounded-none md:rounded-2xl shadow-2xl flex flex-col md:h-[90vh] min-h-[500px] transition-colors duration-300">
+
+        <!-- Header -->
+        <header class="p-4 bg-gray-800 dark:bg-gray-900 text-white rounded-t-none md:rounded-t-2xl shadow-xl flex items-center justify-between">
+            <h1 class="text-xl font-extrabold tracking-wide">PMS DashBoard Bot</h1>
+            <div class="flex items-center space-x-4">
+                <!-- Dark Mode Toggle Button -->
+                <button id="theme-toggle" class="p-2 rounded-full hover:bg-gray-700 transition duration-150" aria-label="Toggle dark mode">
+                    <!-- Icon placeholder, updated by JS -->
+                    <svg id="sun-icon" class="h-6 w-6 hidden" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                    </svg>
+                    <svg id="moon-icon" class="h-6 w-6 hidden" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                    </svg>
+                </button>
+                
+                <!-- Data Status Indicator -->
+                <div class="text-xs font-medium opacity-80 flex items-center space-x-2 bg-gray-700 py-1 px-3 rounded-full">
+                    <span id="data-count" class="font-semibold">Loading Data...</span> 
+                    <div id="loading-spinner" class="spinner h-3 w-3 border-2 border-white border-opacity-50 rounded-full"></div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Chat Messages Area -->
+        <div id="chat-container" class="chat-container flex-grow overflow-y-auto p-4 space-y-4 bg-gray-50 dark:bg-gray-800 transition-colors duration-300">
+            <!-- Initial Bot Message / Messages / Typing Indicator -->
+        </div>
+
+        <!-- Input Area -->
+        <div class="p-4 border-t border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 transition-colors duration-300">
+            <div class="flex items-center space-x-3">
+                <input type="text" id="user-input" placeholder="Loading data..." disabled 
+                       class="flex-grow p-3 border-2 border-gray-300 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-700 text-gray-900 dark:text-white 
+                              focus:ring-2 focus:ring-primary focus:border-primary transition duration-150 placeholder-gray-500 dark:placeholder-gray-400">
+                <button id="send-button" disabled 
+                        class="bg-gray-400 text-white p-3 rounded-xl shadow-md transition duration-200 ease-in-out disabled:opacity-50">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-7-7l7 7-7 7" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let projectData = [];
+        let isDataLoaded = false;
+        
+        // DOM Elements
+        const htmlElement = document.documentElement;
+        const chatContainer = document.getElementById('chat-container');
+        const userInput = document.getElementById('user-input');
+        const sendButton = document.getElementById('send-button');
+        const dataCountSpan = document.getElementById('data-count');
+        const loadingSpinner = document.getElementById('loading-spinner');
+        const themeToggleButton = document.getElementById('theme-toggle');
+        const sunIcon = document.getElementById('sun-icon');
+        const moonIcon = document.getElementById('moon-icon');
+
+        // --- UX ENHANCEMENT: 2. Auto-scroll with smooth animation ---
+        function scrollToBottom() {
+            chatContainer.scrollTo({
+                top: chatContainer.scrollHeight,
+                behavior: 'smooth'
+            });
+        }
+
+        // --- UX ENHANCEMENT: 1. Add Typing Indicator ---
+        let typingIndicatorElement = null;
+
+        function showTypingIndicator() {
+            if (typingIndicatorElement) return; // Already visible
+
+            typingIndicatorElement = document.createElement('div');
+            typingIndicatorElement.id = 'typing-indicator';
+            typingIndicatorElement.className = 'flex justify-start';
+            typingIndicatorElement.innerHTML = `
+                <div class="p-3 shadow-lg rounded-xl max-w-[80%] md:max-w-[70%] text-sm bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-white rounded-tl-sm transition-colors duration-300">
+                    <span class="dot inline-block w-2 h-2 mr-1 rounded-full bg-gray-500 dark:bg-gray-400"></span>
+                    <span class="dot inline-block w-2 h-2 mr-1 rounded-full bg-gray-500 dark:bg-gray-400"></span>
+                    <span class="dot inline-block w-2 h-2 rounded-full bg-gray-500 dark:bg-gray-400"></span>
+                </div>
+            `;
+            chatContainer.appendChild(typingIndicatorElement);
+            scrollToBottom();
+        }
+
+        function hideTypingIndicator() {
+            if (typingIndicatorElement) {
+                typingIndicatorElement.remove();
+                typingIndicatorElement = null;
+            }
+        }
+
+        /**
+         * Adds a message to the chat container.
+         */
+        function addMessage(message, sender) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `flex ${sender === 'user' ? 'justify-end' : 'justify-start'}`;
+
+            const contentDiv = document.createElement('div');
+            // Responsive max width and styling
+            contentDiv.className = `p-3 shadow-lg rounded-xl max-w-[80%] md:max-w-[70%] text-sm transition-colors duration-300 ${
+                sender === 'user'
+                    ? 'bg-primary text-white rounded-tr-sm'
+                    : 'bg-secondary dark:bg-gray-700 text-gray-800 dark:text-gray-200 rounded-tl-sm'
+            }`;
+
+            contentDiv.innerHTML = message;
+            messageDiv.appendChild(contentDiv);
+            chatContainer.appendChild(messageDiv);
+            
+            // Auto-scroll after adding message
+            scrollToBottom();
+        }
+
+        /**
+         * Initializes the chat interface once data is ready.
+         */
+        function initializeChat() {
+            isDataLoaded = true;
+            userInput.disabled = false;
+            userInput.placeholder = "Ask your question...";
+            userInput.classList.remove('bg-gray-50');
+            sendButton.disabled = false;
+            sendButton.classList.remove('bg-gray-400', 'disabled:opacity-50');
+            sendButton.classList.add('bg-primary', 'hover:bg-indigo-700', 'transform', 'hover:scale-105');
+            loadingSpinner.style.display = 'none';
+
+            // Initial Bot Message
+            const initialMessage = `
+                <p>Hello! I can answer questions based on the FTR Dashboards and projects handled by PMS Team.</p>
+                <p class="mt-2 text-xs opacity-80">Try asking for a specific Project No (e.g., <strong>S31601C</strong>), a Project name (e.g., <strong>Onega</strong>), or asking about **FTR** or **CDD**.</p>
+            `;
+            addMessage(initialMessage, 'bot');
+            userInput.focus();
+
+            // Set up event listeners
+            sendButton.onclick = processQuery;
+            userInput.onkeydown = handleKeyPress;
+        }
+
+        // --- Core Logic (Unchanged for Functionality) ---
+
+        async function loadData() {
+            try {
+                const response = await fetch('project_data.json'); 
+                if (!response.ok) {
+                    throw new Error(`HTTP Status ${response.status}: Failed to fetch data. Check the file path and ensure it's accessible.`);
+                }
+                projectData = await response.json();
+                dataCountSpan.textContent = `${projectData.length} Projects Loaded`;
+                initializeChat();
+            } catch (error) {
+                console.error("Data Load Error:", error.message);
+                dataCountSpan.textContent = 'Error';
+                loadingSpinner.style.display = 'none';
+                userInput.placeholder = "Data loading failed.";
+                
+                const isLocalFile = window.location.protocol === 'file:';
+                let instructions = '';
+
+                if (isLocalFile) {
+                    instructions = `
+                        <p class="mt-2 text-xs text-red-600">
+                            <strong>Local Testing Issue Detected:</strong> Browsers block fetching local data (file:// protocol).
+                        </p>
+                        <p class="mt-2 text-xs">
+                            <strong>Solution:</strong> Please use a local web server (like the **VS Code Live Server extension**) to run the application via **http://** instead.
+                        </p>
+                    `;
+                } else {
+                    instructions = `<p class="mt-2 text-xs">Please ensure the file <strong>project_data.json</strong> is uploaded to your hosting server in the same directory as this index.html file.</p>`;
+                }
+
+                const errorMessage = `
+                    <p class="text-red-700 font-bold">⚠️ Data Load Failed:</p>
+                    <p class="mt-1 text-sm">${error.message}</p>
+                    ${instructions}
+                `;
+                addMessage(errorMessage, 'bot');
+            }
+        }
+
+        function normalizeText(text) {
+            return String(text).toLowerCase().replace(/[^a-z0-9\s]/g, '');
+        }
+
+        function normalizeQueryForSearch(query) {
+            const normalizedQuery = normalizeText(query);
+            const noiseWords = /for|is|the|what|how|of|about|ftr|first|time|right|cdd|delivery|date|percentage|rate/g;
+            const cleanQuery = normalizedQuery.replace(noiseWords, ' ').replace(/\s\s+/g, ' ').trim();
+            return cleanQuery.length > 0 ? cleanQuery : normalizedQuery;
+        }
+
+        function findMatches(query) {
+            const projectPhrase = normalizeQueryForSearch(query);
+            
+            if (projectPhrase.length < 3) return []; 
+
+            let strictMatches = projectData.filter(item => {
+                const itemIdentifier = normalizeText(item['Project Name']) + ' ' + normalizeText(item['Project No']);
+                return itemIdentifier.includes(projectPhrase);
+            });
+
+            if (strictMatches.length === 0) {
+                const keywords = projectPhrase.split(/\s+/).filter(k => k.length > 2);
+                if (keywords.length === 0) return [];
+                
+                strictMatches = projectData.filter(item => {
+                    const itemIdentifier = normalizeText(item['Project Name']) + ' ' + normalizeText(item['Project No']);
+                    return keywords.every(keyword => itemIdentifier.includes(keyword));
+                });
+            }
+
+            if (strictMatches.length > 0) {
+                const phraseWords = projectPhrase.split(/\s+/).filter(w => w.length > 2);
+                
+                if (phraseWords.length > 1) {
+                    strictMatches = strictMatches.filter(item => {
+                        const itemIdentifier = normalizeText(item['Project Name']) + ' ' + normalizeText(item['Project No']);
+                        return phraseWords.every(word => itemIdentifier.includes(word));
+                    });
+                }
+            }
+            
+            return strictMatches;
+        }
+
+        function formatResponse(matches, query) {
+            if (matches.length === 0) {
+                return `<p>Sorry, I couldn't find any projects matching <strong>"${query}"</strong>. Please try searching by Project No (e.g., S31601C) or a Project name (e.g., Onega 3rd SS).</p>`;
+            }
+
+            const normalizedQuery = normalizeText(query);
+            
+            const askFTR = normalizedQuery.includes('ftr') || normalizedQuery.includes('first time right') || normalizedQuery.includes('percentage') || normalizedQuery.includes('rate');
+            const askCDD = normalizedQuery.includes('cdd') || normalizedQuery.includes('delivery date') || normalizedQuery.includes('due date');
+            
+            // Helper function for rendering card content
+            const renderCardContent = (item, fullSummary = true) => {
+                const projectTitle = `<strong class="text-primary dark:text-indigo-400">${item['Project Name']} (${item['Project No']})</strong>`;
+                let details = '';
+
+                if (fullSummary || (askFTR && askCDD)) {
+                     details = `<ul class="list-disc ml-5 mt-1 text-xs text-gray-700 dark:text-gray-300 space-y-0.5">
+                        <li><strong>FTR (%):</strong> ${item['FTR (%)']}%</li>
+                        <li><strong>CDD:</strong> ${item.CDD}</li>
+                    </ul>`;
+                } else if (askFTR) {
+                    details = `<p class="text-xs text-gray-700 dark:text-gray-300 mt-1"><strong>FTR (%):</strong> ${item['FTR (%)']}%</p>`;
+                } else if (askCDD) {
+                    details = `<p class="text-xs text-gray-700 dark:text-gray-300 mt-1"><strong>CDD:</strong> ${item.CDD}</p>`;
+                }
+
+                return `
+                    <div class="border-l-4 border-primary bg-white dark:bg-gray-700 p-3 rounded-lg shadow-md mb-3 transition-colors duration-300">
+                        ${projectTitle}
+                        ${details}
+                    </div>
+                `;
+            };
+
+
+            if (matches.length === 1) {
+                const item = matches[0];
+                const projectName = `<strong class="text-primary dark:text-indigo-400">${item['Project Name']} (${item['Project No']})</strong>`;
+
+                if (askFTR && askCDD) {
+                    return `<p>The FTR for ${projectName} is **${item['FTR (%)']}%** and the CDD is **${item.CDD}**.</p>`;
+                }
+                if (askFTR) {
+                    return `<p>The current FTR (First Time Right) for ${projectName} is **${item['FTR (%)']}%**.</p>`;
+                }
+                if (askCDD) {
+                    return `<p>The CDD (Committed Delivery Date) for ${projectName} is **${item.CDD}**.</p>`;
+                }
+                
+                // Fallthrough to full summary
+                return `<p class="mb-2">Here is the information for the project you searched for:</p>` + renderCardContent(item, true);
+            }
+
+            // --- Handle multiple matches (Specific query intent) ---
+            if (matches.length > 1 && (askFTR || askCDD)) {
+                let responseHtml = `<p class="mb-2">I found ${matches.length} matching projects. Here is the requested summary:</p>`;
+                responseHtml += matches.map(item => renderCardContent(item, false)).join('');
+                return responseHtml;
+            }
+
+            // --- Default: Display full data for all matches (General query) ---
+            let responseHtml = `<p class="mb-2">I found ${matches.length} matching projects. Here is the full summary:</p>`;
+            responseHtml += matches.map(item => renderCardContent(item, true)).join('');
+            return responseHtml;
+        }
+
+        /**
+         * Handles user input and processes the query.
+         */
+        async function processQuery() {
+            if (!isDataLoaded) {
+                addMessage('<p class="text-red-700">Data is still loading. Please wait.</p>', 'bot');
+                return;
+            }
+
+            const query = userInput.value.trim();
+            if (query === '') return;
+
+            // 1. Display user message
+            addMessage(`<p>${query}</p>`, 'user');
+
+            // 2. Clear input
+            userInput.value = '';
+            userInput.focus();
+
+            // 3. Show typing indicator
+            showTypingIndicator();
+            
+            // 4. Simulate a slight delay before processing (for conversational feel)
+            await new Promise(resolve => setTimeout(resolve, 600)); 
+
+            // 5. Process data
+            const matches = findMatches(query);
+            const botResponse = formatResponse(matches, query);
+
+            // 6. Hide typing indicator
+            hideTypingIndicator();
+
+            // 7. Display bot response
+            addMessage(botResponse, 'bot');
+        }
+
+        /**
+         * Handles the Enter key press in the input field.
+         */
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                processQuery();
+            }
+        }
+
+        // --- UX ENHANCEMENT: 3. Dark Mode Toggle Logic ---
+
+        function updateThemeIcon(isDark) {
+            if (isDark) {
+                sunIcon.classList.remove('hidden');
+                moonIcon.classList.add('hidden');
+            } else {
+                sunIcon.classList.add('hidden');
+                moonIcon.classList.remove('hidden');
+            }
+        }
+
+        function initializeTheme() {
+            // Check localStorage or prefer system setting
+            const storedTheme = localStorage.getItem('theme');
+            const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+
+            let isDark = storedTheme === 'dark' || (storedTheme === null && systemPrefersDark);
+
+            if (isDark) {
+                htmlElement.classList.add('dark');
+            } else {
+                htmlElement.classList.remove('dark');
+            }
+            updateThemeIcon(isDark);
+        }
+
+        function toggleTheme() {
+            const isDark = htmlElement.classList.toggle('dark');
+            
+            // Save preference
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
+            
+            // Update icon
+            updateThemeIcon(isDark);
+        }
+
+        // --- Initialization ---
+
+        window.onload = () => {
+            initializeTheme();
+            themeToggleButton.addEventListener('click', toggleTheme);
+            loadData();
+        };
+
+    </script>
+</body>
+</html>
